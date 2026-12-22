@@ -269,17 +269,17 @@
     .designation-sub { font-size: 0.84rem; color: var(--muted); }
 
     /* Live Age Timer (Exact DOB: 27 Feb 2008) */
-    .age-card { width: min(100%, 600px); padding: 18px 20px 20px; border-radius: var(--radius-lg); background: linear-gradient(145deg, rgba(18,22,34,0.84) 0%, rgba(10,11,16,0.92) 100%); border: 1px solid rgba(96,165,250,0.3); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 22px 54px -26px rgba(59,130,246,0.45), inset 0 1px 0 rgba(255,255,255,0.06); transition: border-color 0.3s ease, transform 0.3s var(--ease-bounce); }
+    .age-card { width: min(100%, 660px); padding: 18px 20px 20px; border-radius: var(--radius-lg); background: linear-gradient(145deg, rgba(18,22,34,0.84) 0%, rgba(10,11,16,0.92) 100%); border: 1px solid rgba(96,165,250,0.3); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 22px 54px -26px rgba(59,130,246,0.45), inset 0 1px 0 rgba(255,255,255,0.06); transition: border-color 0.3s ease, transform 0.3s var(--ease-bounce); }
     .age-card:hover { border-color: rgba(96,165,250,0.58); transform: translateY(-2px); }
     .age-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; font-family: var(--font-heading); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.16em; }
     .age-head-left { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--silver); }
     .age-dob { font-family: var(--font-mono); color: var(--blue-bright); font-weight: 600; }
     .age-grid { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .age-box { flex: 1; min-width: 0; padding: 10px 4px; border-radius: 12px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.06); display: flex; flex-direction: column; align-items: center; }
+    .age-box { flex: 1; min-width: 0; padding: 12px 6px; border-radius: 12px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; align-items: center; }
     .age-box--sec { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.42); }
-    .age-val { font-family: var(--font-mono); font-size: clamp(1.12rem, 2.5vw, 1.65rem); font-weight: 700; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
+    .age-val { font-family: var(--font-mono); font-size: clamp(1.18rem, 2.5vw, 1.7rem); font-weight: 700; line-height: 1.05; color: #fff; font-variant-numeric: tabular-nums; }
     .age-box--sec .age-val { color: var(--red-bright); }
-    .age-lbl { margin-top: 5px; font-family: var(--font-heading); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--subtle); }
+    .age-lbl { margin-top: 6px; font-family: var(--font-heading); font-size: 0.61rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--subtle); }
     .age-colon { font-family: var(--font-mono); font-size: 1rem; color: rgba(96,165,250,0.5); padding-bottom: 14px; }
     .hero-tagline { margin: 2px 0 0; max-width: 580px; font-size: clamp(0.98rem, 1.5vw, 1.1rem); color: var(--muted); }
 
@@ -800,10 +800,12 @@
       .pillars, .skill-list { grid-template-columns: 1fr; }
       .socials-grid { grid-template-columns: 1fr; padding: 14px; }
       .social-card--wide { grid-column: span 1; flex-wrap: wrap; }
-      .age-card { padding: 14px 12px 16px; }
-      .age-grid { gap: 3px; }
-      .age-colon { font-size: 0.84rem; }
-      .age-val { font-size: 0.96rem; }
+      .age-card { padding: 16px 14px 18px; }
+      .age-head { font-size: 0.68rem; }
+      .age-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .age-colon { display: none; }
+      .age-box { padding: 11px 6px; }
+      .age-val { font-size: 1.24rem; }
       .edu-timeline { padding-left: 24px; }
       .edu-node { left: -24px; width: 14px; height: 14px; }
     }
@@ -933,7 +935,7 @@
         <!-- Live Age Timer (Exact DOB: 27 February 2008) -->
         <div class="age-card" data-reveal="bounce" aria-label="Live ticking age timer since 27 February 2008">
           <div class="age-head">
-            <span class="age-head-left"><span class="live-dot" aria-hidden="true"></span>Live Age Timer</span>
+            <span class="age-head-left"><span class="live-dot" aria-hidden="true"></span>LIVE AGE</span>
             <!-- EDIT HERE: Date of Birth Display -->
             <span class="age-dob">DOB: 27 / 02 / 2008</span>
           </div>
@@ -946,9 +948,9 @@
             <span class="age-colon" aria-hidden="true">:</span>
             <div class="age-box"><span class="age-val" id="age-hours">00</span><span class="age-lbl">Hours</span></div>
             <span class="age-colon" aria-hidden="true">:</span>
-            <div class="age-box"><span class="age-val" id="age-minutes">00</span><span class="age-lbl">Min</span></div>
+            <div class="age-box"><span class="age-val" id="age-minutes">00</span><span class="age-lbl">Minutes</span></div>
             <span class="age-colon" aria-hidden="true">:</span>
-            <div class="age-box age-box--sec"><span class="age-val" id="age-seconds">00</span><span class="age-lbl">Sec</span></div>
+            <div class="age-box age-box--sec"><span class="age-val" id="age-seconds">00</span><span class="age-lbl">Seconds</span></div>
           </div>
         </div>
 
