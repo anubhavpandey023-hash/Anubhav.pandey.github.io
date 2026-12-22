@@ -1295,8 +1295,22 @@
       });
 
       /* ---------- 9. Jarvis AI Voice Welcome Greeting (Web Speech API) ---------- */
-      const GREETING_TEXT = "Welcome to Anubhav Pandey's portfolio. All systems are online.";
-      const GREETED_KEY = 'jarvis_greeted_v1';
+      const buildGreetingText = () => {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        });
+        const timeStr = now.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        });
+        return `Welcome to Anubhav Pandey Portfolio. Today is ${dateStr}, and the current time is ${timeStr}. Thank you for visiting Anubhav Pandey Portfolio.`;
+      };
+      const GREETED_KEY = 'jarvis_greeted_v2';
       const MUTED_KEY = 'jarvis_muted_v1';
 
       const voiceWrap = document.getElementById('jarvis-voice-control');
@@ -1374,7 +1388,7 @@
           synth.cancel();
         } catch {}
 
-        const utter = new SpeechSynthesisUtterance(GREETING_TEXT);
+        const utter = new SpeechSynthesisUtterance(buildGreetingText());
         const selected = pickJarvisVoice();
         if (selected) utter.voice = selected;
         utter.lang = selected?.lang || 'en-GB';
