@@ -535,84 +535,247 @@
     .footer-credit { margin: 0; font-size: 0.86rem; color: var(--muted); }
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 220; padding: 11px 22px; border-radius: var(--pill); background: rgba(16,20,30,0.96); border: 1px solid rgba(96,165,250,0.52); color: #fff; font-family: var(--font-heading); font-size: 0.85rem; font-weight: 500; box-shadow: 0 18px 40px rgba(0,0,0,0.65); }
 
-    /* Floating Jarvis Voice Control Pill */
-    .jarvis-pill-wrap {
+    /* ========================================================================
+       0. FULL-SCREEN BIG NAME REVEAL INTRO OVERLAY
+       ======================================================================== */
+    body.is-intro-active { overflow: hidden; }
+    .intro-overlay {
       position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 130;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px clamp(24px, 6vw, 72px);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.16) 0%, rgba(8, 8, 10, 0.96) 58%),
+        var(--bg);
+      cursor: pointer;
+      transition: transform 0.72s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.55s ease;
+      will-change: transform, opacity;
+    }
+    .intro-bg-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 68% 58% at 50% 48%, #000 18%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 68% 58% at 50% 48%, #000 18%, transparent 100%);
+      opacity: 0;
+      transform: scale(1.05);
+      animation: introGridFade 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+    }
+    @keyframes introGridFade {
+      to { opacity: 1; transform: scale(1); }
+    }
+    .intro-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      animation: introParticlesIn 1.2s ease 0.25s forwards;
+    }
+    @keyframes introParticlesIn { to { opacity: 1; } }
+    .intro-particles i {
+      position: absolute;
+      border-radius: 50%;
+      background: #93c5fd;
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.85);
+      animation: introParticleFloat var(--pd, 7s) ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+    @keyframes introParticleFloat {
+      0% { transform: translate3d(0, 8px, 0) scale(0.85); opacity: 0.3; }
+      100% { transform: translate3d(0, -14px, 0) scale(1.15); opacity: 0.85; }
+    }
+    .intro-stack, .intro-rule, .intro-caption, .intro-enter-btn {
+      position: relative;
+      z-index: 2;
+    }
+    .intro-overlay.is-exiting {
+      transform: translate3d(0, -100%, 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .intro-overlay.is-done { display: none; }
+    .intro-stack {
+      margin: 0;
+      max-width: 100%;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 8.2vw, 6.4rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+    }
+    .intro-mask {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      padding: 0.09em 0.18em;
+      margin: -0.09em -0.18em;
+    }
+    .intro-word {
+      position: relative;
+      display: inline-flex;
+      justify-content: center;
+      color: #f5f5f7;
+    }
+    .intro-letter {
+      display: inline-block;
+      color: #f5f5f7;
+      opacity: 0;
+      filter: blur(10px);
+      transform: translate3d(0, 108%, 0) scale(0.94);
+      will-change: transform, opacity, filter;
+      animation: introLetterReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--ld, 0.08s) forwards;
+    }
+    @keyframes introLetterReveal {
+      0% {
+        opacity: 0;
+        filter: blur(10px);
+        transform: translate3d(0, 108%, 0) scale(0.94);
+      }
+      55% {
+        opacity: 1;
+        filter: blur(1px);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+    /* Liquid horizontal shimmer beam clipped strictly to the letter shapes */
+    .intro-word::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      background-image: linear-gradient(
+        105deg,
+        transparent 0%,
+        transparent 38%,
+        rgba(255, 255, 255, 0.95) 48%,
+        rgba(96, 165, 250, 0.95) 54%,
+        transparent 64%,
+        transparent 100%
+      );
+      background-size: 260% 100%;
+      background-position: 140% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      opacity: 0;
+      animation: introShimmerSweep 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--sd, 1.05s) forwards;
+    }
+    @keyframes introShimmerSweep {
+      0% { opacity: 0; background-position: 135% 0; }
+      14% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { opacity: 0; background-position: -55% 0; }
+    }
+    .intro-rule {
+      width: min(72vw, 340px);
+      height: 1.5px;
+      margin-top: 22px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, #3b82f6 26%, #93c5fd 50%, #3b82f6 74%, transparent);
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.45);
+      transform-origin: center center;
+      transform: scaleX(0);
+      opacity: 0;
+      animation: introRuleExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.95s forwards;
+    }
+    @keyframes introRuleExpand {
+      0% { transform: scaleX(0); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+    .intro-caption {
+      margin: 15px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      filter: blur(4px);
+      transform: translate3d(0, 10px, 0);
+      animation: introCaptionIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) 1.32s forwards;
+    }
+    @keyframes introCaptionIn {
+      to { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0); }
+    }
+    @keyframes introFadeUp {
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .intro-enter-btn {
+      margin-top: 30px;
       display: inline-flex;
       align-items: center;
-      padding: 4px;
-      border-radius: var(--pill);
-      background: rgba(10, 14, 22, 0.86);
-      border: 1px solid rgba(56, 189, 248, 0.36);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.72), 0 0 24px -8px rgba(56, 189, 248, 0.38);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.28s var(--ease-bounce);
-    }
-    .jarvis-pill-wrap:hover {
-      transform: translateY(-2px);
-      border-color: rgba(56, 189, 248, 0.65);
-      box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.8), 0 0 30px -4px rgba(56, 189, 248, 0.5);
-    }
-    .jarvis-pill-wrap.is-muted {
-      border-color: rgba(255, 255, 255, 0.16);
-      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.65);
-    }
-    .jarvis-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
+      gap: 10px;
+      min-height: 46px;
+      padding: 0 26px;
       border-radius: var(--pill);
       font-family: var(--font-heading);
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      letter-spacing: 0.02em;
+      color: #f5f5f7;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 34px -10px rgba(59, 130, 246, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.92);
+      animation: introBtnIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) 1.62s forwards;
+      transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.28s var(--ease-bounce), box-shadow 0.25s ease;
     }
-    .jarvis-pill-btn:hover { background: rgba(56, 189, 248, 0.12); }
-    .jarvis-pill-state { color: var(--cyan); font-family: var(--font-mono); font-size: 0.72rem; }
-    .jarvis-pill-wrap.is-muted .jarvis-pill-state { color: var(--muted); }
-    .jarvis-eq {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      height: 12px;
-      width: 12px;
-      justify-content: center;
+    @keyframes introBtnIn {
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
-    .jarvis-eq i {
+    .intro-enter-btn:hover {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(96, 165, 250, 0.85);
+      transform: translate3d(0, -2px, 0);
+      box-shadow: 0 16px 40px -10px rgba(59, 130, 246, 0.65);
+    }
+    .intro-enter-btn:active { transform: translate3d(0, 0, 0) scale(0.97); }
+    .intro-enter-arrow {
+      display: inline-block;
+      transition: transform 0.22s var(--ease-out);
+    }
+    .intro-enter-btn:hover .intro-enter-arrow { transform: translateX(4px); }
+
+    /* Stack group labels inside Credentials card */
+    .stack-group + .stack-group { margin-top: 16px; }
+    .stack-group-label {
       display: block;
-      width: 2px;
-      height: 5px;
-      border-radius: 2px;
-      background: var(--cyan);
-      transition: background-color 0.2s ease;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      margin-bottom: 8px;
     }
-    .jarvis-pill-wrap.is-muted .jarvis-eq i { background: var(--subtle); height: 3px; }
-    .jarvis-pill-wrap.is-speaking .jarvis-eq i { animation: voicePulse 0.7s ease-in-out infinite; }
-    .jarvis-pill-wrap.is-speaking .jarvis-eq i:nth-child(1) { height: 8px; animation-delay: 0s; }
-    .jarvis-pill-wrap.is-speaking .jarvis-eq i:nth-child(2) { height: 12px; animation-delay: 0.14s; }
-    .jarvis-pill-wrap.is-speaking .jarvis-eq i:nth-child(3) { height: 7px; animation-delay: 0.28s; }
-    .jarvis-replay-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      color: var(--cyan);
-      border-left: 1px solid rgba(255, 255, 255, 0.08);
-      margin-left: 2px;
-      transition: background-color 0.2s ease, color 0.2s ease, transform 0.28s var(--ease-bounce);
-    }
-    .jarvis-replay-btn:hover {
-      background: rgba(56, 189, 248, 0.18);
-      color: #fff;
-      transform: rotate(35deg);
+    .stack-group-label--learning { color: var(--silver); }
+    .tech-pill--learning {
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.22);
+      color: var(--silver);
     }
 
     /* Bouncy Scroll Reveal Animations */
@@ -634,8 +797,6 @@
       .dual-cutout-stage { gap: 10px; }
       .cutout-slot { max-height: 290px; }
       .cutout-img { max-height: 290px; }
-      .jarvis-pill-wrap { right: 12px; bottom: 12px; }
-      .jarvis-pill-btn { padding: 6px 10px; font-size: 0.72rem; }
       .pillars, .skill-list { grid-template-columns: 1fr; }
       .socials-grid { grid-template-columns: 1fr; padding: 14px; }
       .social-card--wide { grid-column: span 1; flex-wrap: wrap; }
@@ -649,12 +810,38 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      .intro-bg-grid, .intro-particles { display: none !important; }
+      .intro-word, .intro-letter, .intro-rule, .intro-caption, .intro-enter-btn { opacity: 1 !important; filter: none !important; transform: none !important; }
+      .intro-word::after { display: none !important; }
       [data-reveal] { opacity: 1 !important; transform: none !important; }
       .skill-fill { width: var(--target) !important; }
     }
   </style>
 </head>
-<body>
+<body class="is-intro-active">
+  <!-- Full-Screen Big Name Reveal Intro Overlay (click button or overlay to enter & trigger Jarvis voice) -->
+  <div class="intro-overlay" id="intro-overlay" role="dialog" aria-label="Welcome intro">
+    <div class="intro-bg-grid" aria-hidden="true"></div>
+    <div class="intro-particles" aria-hidden="true">
+      <i style="width:4px;height:4px;top:22%;left:18%;--pd:6.2s;"></i>
+      <i style="width:3px;height:3px;top:30%;right:20%;background:#e5e7eb;--pd:7.5s;"></i>
+      <i style="width:5px;height:5px;bottom:26%;left:26%;background:#38bdf8;--pd:8.1s;"></i>
+      <i style="width:3px;height:3px;bottom:22%;right:24%;--pd:6.8s;"></i>
+      <i style="width:3px;height:3px;top:18%;left:54%;background:#e5e7eb;--pd:7.9s;"></i>
+      <i style="width:4px;height:4px;bottom:34%;right:14%;background:#38bdf8;--pd:6.5s;"></i>
+    </div>
+    <div class="intro-stack" aria-label="Anubhav Pandey">
+      <span class="intro-mask"><span class="intro-word" data-intro-text="ANUBHAV" data-text="ANUBHAV" style="--sd: 1.02s;">ANUBHAV</span></span>
+      <span class="intro-mask"><span class="intro-word" data-intro-text="PANDEY" data-text="PANDEY" style="--sd: 1.2s;">PANDEY</span></span>
+    </div>
+    <span class="intro-rule" aria-hidden="true"></span>
+    <p class="intro-caption">Portfolio &middot; Mumbai, India</p>
+    <button type="button" class="intro-enter-btn" id="enter-portfolio-btn">
+      <span>Enter Portfolio</span>
+      <span class="intro-enter-arrow" aria-hidden="true">&rarr;</span>
+    </button>
+  </div>
+
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <div class="ambient-grid" aria-hidden="true"></div>
   <div class="orb orb-1" aria-hidden="true"></div>
@@ -734,13 +921,13 @@
           </span>
         </div>
 
-        <!-- EDIT HERE: Official Designation & Own Company -->
+        <!-- EDIT HERE: Designation & Focus -->
         <div class="designation-badge" data-reveal="bounce">
           <span class="designation-title">
             <span class="live-dot" aria-hidden="true"></span>
-            UI/UX Designer / Coder &middot; Actual Credit Line
+            B.Sc. Data Science Student &middot; Technical &amp; Data Enthusiast
           </span>
-          <span class="designation-sub">Founder &amp; Owner &mdash; My own company</span>
+          <span class="designation-sub">Mumbai, India</span>
         </div>
 
         <!-- Live Age Timer (Exact DOB: 27 February 2008) -->
@@ -767,7 +954,7 @@
 
         <!-- EDIT HERE: Hero Intro Line -->
         <p class="hero-tagline" data-reveal="bounce">
-          UI/UX Designer / Coder &amp; Data Analyst crafting modern interfaces, analytics dashboards, content &amp; strategy from Mumbai.
+          B.Sc. Data Science student building practical Python scripts, automation tools, and analytics projects from Mumbai.
         </p>
       </div>
     </section>
@@ -806,11 +993,11 @@
             <span class="eyebrow eyebrow--red">Capabilities</span>
             <h2 class="section-title">What I <span class="text-gradient-red">Do</span></h2>
             <p class="section-desc">
-              Blending UI/UX design, coding, hands-on data analytics, and video storytelling at <strong>Actual Credit Line</strong> to build sharp digital products and high-impact teams.
+              I&rsquo;ve built real projects across web, scripting, and automation &mdash; including <strong>Jarvis AI</strong> &mdash; while actively learning deeper analytics and data tools at <strong>Actual Credit Line</strong>.
             </p>
             <div class="pillars" data-stagger>
-              <div class="pillar" data-reveal="bounce"><span class="pillar-num">01</span><h3>UI/UX &amp; Design</h3><p>Sleek interfaces, dark-theme aesthetics, Canva creatives &amp; graphic systems.</p></div>
-              <div class="pillar" data-reveal="bounce"><span class="pillar-num">02</span><h3>Code &amp; Analytics</h3><p>HTML, Python, Power BI, Excel &amp; MySQL turning raw data into clear decisions.</p></div>
+              <div class="pillar" data-reveal="bounce"><span class="pillar-num">01</span><h3>Already Built &amp; Technical</h3><p>Python, HTML, CSS, JavaScript, Git/GitHub, macOS Scripting &amp; Automation, Java (Basics &amp; DSA).</p></div>
+              <div class="pillar" data-reveal="bounce"><span class="pillar-num">02</span><h3>Currently Learning</h3><p>SQL (MySQL), Pandas, NumPy, Excel &amp; Data Visualization, and Business Analytics.</p></div>
               <div class="pillar" data-reveal="bounce"><span class="pillar-num">03</span><h3>Content &amp; Video</h3><p>High-retention edits, crisp pacing, reels &amp; engaging storytelling.</p></div>
               <div class="pillar" data-reveal="bounce"><span class="pillar-num">04</span><h3>Leadership &amp; Strategy</h3><p>Team handling, campaign planning &amp; structured problem solving.</p></div>
             </div>
@@ -895,18 +1082,28 @@
               <span class="edu-meta">Core Stack</span>
             </div>
             <h3 class="edu-title">Core Analytics &amp; Coding Stack</h3>
-            <p class="edu-org">Tools, Languages, BI &amp; Design Platforms</p>
-            <div class="tech-pills">
-              <span class="tech-pill">HTML</span>
-              <span class="tech-pill">Python</span>
-              <span class="tech-pill">Power BI</span>
-              <span class="tech-pill">Excel</span>
-              <span class="tech-pill">MySQL</span>
-              <span class="tech-pill">NumPy</span>
-              <span class="tech-pill">Pandas</span>
-              <span class="tech-pill">Java</span>
-              <span class="tech-pill">DBMS</span>
-              <span class="tech-pill">Canva</span>
+            <p class="edu-org">What I&rsquo;ve built with &amp; what I&rsquo;m actively learning</p>
+            <div class="stack-group">
+              <span class="stack-group-label">Already Built / Technical</span>
+              <div class="tech-pills">
+                <span class="tech-pill">Python</span>
+                <span class="tech-pill">HTML</span>
+                <span class="tech-pill">CSS</span>
+                <span class="tech-pill">JavaScript</span>
+                <span class="tech-pill">Git/GitHub</span>
+                <span class="tech-pill">macOS Scripting &amp; Automation</span>
+                <span class="tech-pill">Java (Basics &amp; DSA)</span>
+              </div>
+            </div>
+            <div class="stack-group">
+              <span class="stack-group-label stack-group-label--learning">Currently Learning</span>
+              <div class="tech-pills">
+                <span class="tech-pill tech-pill--learning">SQL (MySQL)</span>
+                <span class="tech-pill tech-pill--learning">Pandas</span>
+                <span class="tech-pill tech-pill--learning">NumPy</span>
+                <span class="tech-pill tech-pill--learning">Excel &amp; Data Visualization</span>
+                <span class="tech-pill tech-pill--learning">Business Analytics</span>
+              </div>
             </div>
           </article>
         </div>
@@ -1071,18 +1268,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Minimal Floating Jarvis Voice Greeting Control -->
-  <div class="jarvis-pill-wrap" id="jarvis-voice-control" aria-label="Jarvis voice greeting controls">
-    <button type="button" class="jarvis-pill-btn" id="jarvis-voice-toggle" aria-pressed="true" title="Mute or unmute Jarvis voice">
-      <span class="jarvis-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span>Jarvis Voice:</span>
-      <span class="jarvis-pill-state" id="jarvis-voice-state">On</span>
-    </button>
-    <button type="button" class="jarvis-replay-btn" id="jarvis-voice-replay" aria-label="Replay Jarvis greeting" title="Replay greeting">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-    </button>
-  </div>
-
   <script>
     /* ========================================================================
        EDIT HERE: CORE JAVASCRIPT SETTINGS
@@ -1093,6 +1278,22 @@
       // Exact Date of Birth: 27 February 2008 (IST / +05:30)
       const BIRTH_DATE_ISO = '2008-02-27T00:00:00+05:30';
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------- 0. Cinematic Letter-by-Letter Intro Overlay ---------- */
+      let introLetterIdx = 0;
+      document.querySelectorAll('[data-intro-text]').forEach((wordEl) => {
+        const word = wordEl.getAttribute('data-intro-text') || '';
+        wordEl.textContent = '';
+        for (const ch of word) {
+          const span = document.createElement('span');
+          span.className = 'intro-letter';
+          span.textContent = ch;
+          span.setAttribute('aria-hidden', 'true');
+          span.style.setProperty('--ld', `${reducedMotion ? 0 : 0.08 + introLetterIdx * 0.045}s`);
+          wordEl.appendChild(span);
+          introLetterIdx += 1;
+        }
+      });
 
       /* ---------- 1. Bouncy Spring Reveal for ANUBHAV PANDEY ---------- */
       let charIdx = 0;
@@ -1310,32 +1511,28 @@
         });
         return `Welcome to Anubhav Pandey Portfolio. Today is ${dateStr}, and the current time is ${timeStr}. Thank you for visiting Anubhav Pandey Portfolio.`;
       };
-      const GREETED_KEY = 'jarvis_greeted_v2';
-      const MUTED_KEY = 'jarvis_muted_v1';
-
-      const voiceWrap = document.getElementById('jarvis-voice-control');
-      const voiceToggle = document.getElementById('jarvis-voice-toggle');
-      const voiceState = document.getElementById('jarvis-voice-state');
-      const voiceReplay = document.getElementById('jarvis-voice-replay');
+      const introOverlay = document.getElementById('intro-overlay');
+      const enterBtn = document.getElementById('enter-portfolio-btn');
       const synth = window.speechSynthesis || null;
 
-      let isMuted = false;
-      try { isMuted = sessionStorage.getItem(MUTED_KEY) === '1'; } catch {}
-      let hasGreeted = false;
-      try { hasGreeted = sessionStorage.getItem(GREETED_KEY) === '1'; } catch {}
-      let interactionArmed = false;
+      // Keep active utterance referenced so browsers (Chrome) do not GC it mid-speech
+      let currentUtterance = null;
+      let cachedVoices = [];
+      let hasStartedThisLoad = false;
+      let introExited = false;
 
-      const syncVoiceUI = (speaking = false) => {
-        if (!voiceWrap || !voiceToggle || !voiceState) return;
-        voiceWrap.classList.toggle('is-muted', isMuted);
-        voiceWrap.classList.toggle('is-speaking', speaking && !isMuted);
-        voiceToggle.setAttribute('aria-pressed', String(!isMuted));
-        voiceState.textContent = isMuted ? 'Off' : speaking ? 'Live' : 'On';
+      const refreshVoices = () => {
+        if (!synth) return [];
+        try {
+          cachedVoices = synth.getVoices() || [];
+        } catch {
+          cachedVoices = [];
+        }
+        return cachedVoices;
       };
 
       const pickJarvisVoice = () => {
-        if (!synth) return null;
-        const voices = synth.getVoices() || [];
+        const voices = cachedVoices.length ? cachedVoices : refreshVoices();
         if (!voices.length) return null;
         const preferred = [
           (v) => /\bdaniel\b/i.test(v.name) && /en[-_]?gb/i.test(v.lang),
@@ -1343,6 +1540,7 @@
           (v) => /google uk english male/i.test(v.name),
           (v) => /en[-_]?gb/i.test(v.lang) && /(male|arthur|oliver|george|malcolm|ryan|alfie)/i.test(v.name),
           (v) => /en[-_]?gb/i.test(v.lang),
+          (v) => /^en[-_]?us/i.test(v.lang),
           (v) => /^en/i.test(v.lang),
         ];
         for (const test of preferred) {
@@ -1352,129 +1550,122 @@
         return voices[0] || null;
       };
 
-      const markGreeted = () => {
-        hasGreeted = true;
-        try { sessionStorage.setItem(GREETED_KEY, '1'); } catch {}
-      };
+      const speakJarvisGreeting = (fromUserGesture = false) => {
+        if (!synth) return;
+        // If autoplay already started speaking before the click, do not restart mid-sentence
+        if (hasStartedThisLoad) return;
 
-      const disarmInteractionListeners = () => {
-        if (!interactionArmed) return;
-        interactionArmed = false;
-        ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((evt) => {
-          window.removeEventListener(evt, handleFirstInteraction, true);
-        });
-      };
-
-      const handleFirstInteraction = (e) => {
-        if (voiceWrap && e?.target && voiceWrap.contains(e.target)) return;
-        if (hasGreeted || isMuted) {
-          disarmInteractionListeners();
-          return;
-        }
-        speakGreeting(false);
-      };
-
-      const armInteractionListeners = () => {
-        if (interactionArmed || hasGreeted || isMuted || !synth) return;
-        interactionArmed = true;
-        ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((evt) => {
-          window.addEventListener(evt, handleFirstInteraction, { passive: true, capture: true });
-        });
-      };
-
-      const speakGreeting = (forceReplay = false) => {
-        if (!synth || (!forceReplay && (hasGreeted || isMuted))) return;
+        // Chrome/macOS quirk: calling cancel() synchronously right before speak() on an empty
+        // queue (or after a blocked autoplay call) can silently swallow the new utterance.
+        // Only cancel if something is actively speaking or stuck pending.
+        const wasBusy = Boolean(synth.speaking || synth.pending);
         try {
-          synth.cancel();
+          if (synth.paused) synth.resume();
         } catch {}
 
-        const utter = new SpeechSynthesisUtterance(buildGreetingText());
-        const selected = pickJarvisVoice();
-        if (selected) utter.voice = selected;
-        utter.lang = selected?.lang || 'en-GB';
-        utter.rate = 0.96;
-        utter.pitch = 0.94;
-        utter.volume = 1;
+        const createAndSpeak = () => {
+          const utter = new SpeechSynthesisUtterance(buildGreetingText());
+          const selected = pickJarvisVoice();
+          if (selected) {
+            utter.voice = selected;
+            utter.lang = selected.lang || 'en-GB';
+          } else {
+            utter.lang = 'en-GB';
+          }
+          utter.rate = 0.96;
+          utter.pitch = 0.94;
+          utter.volume = 1;
 
-        let started = false;
+          utter.onstart = () => {
+            hasStartedThisLoad = true;
+          };
+          utter.onend = () => {
+            if (currentUtterance === utter) {
+              currentUtterance = null;
+              window.__jarvisUtter = null;
+            }
+          };
+          utter.onerror = (ev) => {
+            if (currentUtterance === utter) {
+              currentUtterance = null;
+              window.__jarvisUtter = null;
+            }
+            console.warn('Jarvis speech error:', ev?.error || ev);
+          };
 
-        utter.onstart = () => {
-          started = true;
-          markGreeted();
-          disarmInteractionListeners();
-          syncVoiceUI(true);
-        };
+          // Keep a global reference so Chrome does not garbage-collect the utterance mid-speech
+          currentUtterance = utter;
+          window.__jarvisUtter = utter;
 
-        utter.onend = () => {
-          syncVoiceUI(false);
-        };
-
-        utter.onerror = (ev) => {
-          syncVoiceUI(false);
-          if (!forceReplay && !hasGreeted && !isMuted && (ev?.error === 'not-allowed' || ev?.error === 'audio-busy' || !started)) {
-            armInteractionListeners();
+          try {
+            synth.speak(utter);
+            if (synth.paused) synth.resume();
+          } catch (err) {
+            console.warn('Jarvis speak failed:', err);
           }
         };
 
-        try {
-          synth.speak(utter);
-          // Fallback check in case browser silently blocks speech without firing onerror
-          if (!forceReplay) {
-            window.setTimeout(() => {
-              if (!started && !synth.speaking && !hasGreeted && !isMuted) {
-                armInteractionListeners();
-              }
-            }, 350);
+        if (wasBusy) {
+          try { synth.cancel(); } catch {}
+          if (fromUserGesture) {
+            // Safari needs speak() in the gesture; Chrome needs a brief yield after cancel()
+            window.setTimeout(createAndSpeak, 80);
+          } else {
+            createAndSpeak();
           }
-        } catch {
-          if (!forceReplay) armInteractionListeners();
+        } else {
+          // Clean queue: speak synchronously inside the click/key handler
+          createAndSpeak();
         }
       };
 
-      if (!synth) {
-        if (voiceWrap) voiceWrap.hidden = true;
-      } else {
-        syncVoiceUI(false);
-
-        const tryAutoGreet = () => {
-          if (hasGreeted || isMuted) return;
-          speakGreeting(false);
-        };
-
-        if ((synth.getVoices() || []).length > 0) {
-          window.setTimeout(tryAutoGreet, 450);
-        } else {
-          let voicesFired = false;
-          synth.addEventListener('voiceschanged', () => {
-            if (voicesFired) return;
-            voicesFired = true;
-            tryAutoGreet();
-          }, { once: true });
+      if (synth) {
+        refreshVoices();
+        if (typeof synth.addEventListener === 'function') {
+          synth.addEventListener('voiceschanged', refreshVoices);
+        }
+        // Only try auto-speaking before click if the browser already marks the page as user-activated;
+        // otherwise calling speak() early poisons Chrome/Safari's speech queue before the Enter click.
+        if (navigator.userActivation && navigator.userActivation.hasBeenActive) {
           window.setTimeout(() => {
-            if (!voicesFired && !hasGreeted && !isMuted) tryAutoGreet();
-          }, 900);
+            if (!hasStartedThisLoad && !introExited) {
+              speakJarvisGreeting(false);
+            }
+          }, 1250);
+        }
+      }
+
+      const enterPortfolio = (fromUserGesture = true) => {
+        if (introExited) return;
+        introExited = true;
+
+        // Speak synchronously inside the click/key handler so Chrome/Safari allow audio
+        if (fromUserGesture && synth && !hasStartedThisLoad) {
+          speakJarvisGreeting(true);
         }
 
-        voiceToggle?.addEventListener('click', () => {
-          isMuted = !isMuted;
-          try { sessionStorage.setItem(MUTED_KEY, isMuted ? '1' : '0'); } catch {}
-          if (isMuted) {
-            try { synth.cancel(); } catch {}
-            disarmInteractionListeners();
-            syncVoiceUI(false);
-            showToast('Jarvis voice muted');
-          } else {
-            syncVoiceUI(false);
-            speakGreeting(true);
-          }
-        });
+        document.body.classList.remove('is-intro-active');
+        if (introOverlay) {
+          introOverlay.classList.add('is-exiting');
+          window.setTimeout(() => introOverlay.classList.add('is-done'), 760);
+        }
+      };
 
-        voiceReplay?.addEventListener('click', () => {
-          isMuted = false;
-          try { sessionStorage.setItem(MUTED_KEY, '0'); } catch {}
-          speakGreeting(true);
+      if (enterBtn) {
+        enterBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          enterPortfolio(true);
         });
       }
+      if (introOverlay) {
+        introOverlay.addEventListener('click', () => enterPortfolio(true));
+      }
+      window.addEventListener('keydown', (e) => {
+        if (!introExited && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          enterPortfolio(true);
+        }
+      });
     })();
   </script>
 </body>
